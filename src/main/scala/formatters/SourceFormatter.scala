@@ -8,6 +8,14 @@ trait SourceFormatter {
   def format(source: String): String
 }
 
+/**
+  * A source formatter that creates a new process to run an external formatter tool.
+  * The idea is that each language should have their own formatter, and we should use that
+  * instead of relying on manually adding indents to each transpiler backend. 
+  *
+  * @param name - The name of the formatter, used for error messages.
+  * @param command - The command to run the formatter, including any arguments.
+  */
 private final class ProcessSourceFormatter(name: String, command: Seq[String])
     extends SourceFormatter {
   override def format(source: String): String = {

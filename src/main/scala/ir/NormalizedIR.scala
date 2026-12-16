@@ -1,5 +1,13 @@
 package java2many.ir
 
+/**
+  * A contract represents the preconditions and postconditions of a method. It is used to capture the
+  * specifications of a method in a formal way, allowing for reasoning about the correctness of the 
+  * method's implementation.
+  *
+  * @param requires - A list of preconditions that must hold true before the method is executed.
+  * @param ensures - A list of postconditions that must hold true after the method has executed.
+  */
 final case class Contract(
   requires: List[String] = Nil,
   ensures: List[String] = Nil

@@ -33,8 +33,8 @@ object JavaToIR {
     for (c <- comments) {
       val line = if (c.startsWith("//")) c else "// " + c
       line match {
-        case RequiresRegex(expr) => reqs = reqs :+ expr.trim
-        case EnsuresRegex(expr)  => ens  = ens  :+ expr.trim
+        case RequiresRegex(expr) => reqs = eqs :+ expr.trim
+        case EnsuresRegex(expr)  => ens  = ens  :+ expr.trimr
         case _ => ()
       }
     }

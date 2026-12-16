@@ -1,26 +1,36 @@
 # Java2Many
-Java to Many Transpiler is a transpiler tool designed to convert Java code into multiple target programming languages. Utilizing the Eclipse Abstract Syntax Tree (AST), this project offers a basic framework for developers aiming to translate Java code to other languages seamlessly. As of now, I am aiming to support the Go programming language, but the long-term idea is to support various popular programming languages, enabling cross-language compatibility.
+Java2Many translates a supported subset of Java source code into several target languages.
 
 ## Supported Languages
-- Go (Basic functionality, including the translation of Java classes to Go structs)
-
+- Go
+- Rust
+- Dafny
 
 ## Requirements
 - Java 17
 - Scala 3
 
-## Running instructions
-To run Java2Many, you may use the following command
+## Running
 
-```bash
-java2many [--file file] [--projectDir dir] [--language dir] [--target dir]
+Pass one Java file and a target language to the CLI:
+
+```text
+sbt "run --file path/to/Input.java --language go"
 ```
 
-- `file`: The file you want to transpile
-- `projectDir`: The directory you want to transpile
-- `language`: The target language you want to transpile to.
-- `target`: The target directory you want to transpile to
+The generated source is written to standard output. The supported `--language` values are `go`, `rust`, and `dafny`.
+
+## Transpiler pipeline
+
+The CLI delegates to `TranspilerPipeline`, which runs these stages:
+
+1. `JavaToIR` parses Java with JavaParser and lowers classes, methods, statements, expressions, and contracts into the normalized representation in `java2many.ir`.
+2. The pipeline applies its configured IR passes, currently constant folding.
+3. A target backend emits source code from the optimized IR. Backends implement `TargetBackend` and are selected by their language name.
+
+The implementation is organized by responsibility under `src/main/scala`: `parser` lowers Java into IR, `ir` defines and transforms the shared representation, `pipeline` coordinates parsing/optimization/emission, and `transpilers` contains target backends.
+
+This is not a complete Java compiler. The parser currently supports a limited set of class members, primitive types, variable declarations, assignments, returns, `if`/`while`, and expressions. Unsupported Java constructs or targets are reported as errors.
 
 ## Contributing
 We welcome contributions from the community! Please read our [CONTRIBUTING.md](CONTRIBUTING.md) file for guidelines on how to contribute to this project.
-

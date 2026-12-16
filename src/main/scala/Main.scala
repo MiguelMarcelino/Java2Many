@@ -1,6 +1,10 @@
-import base.FileTranspiler
+package java2many
 
 import scala.collection.mutable
+import java.nio.file.Files
+import java.nio.file.Paths
+
+import java2many.pipeline.TranspilerPipeline
 
 object Main {
 
@@ -11,8 +15,9 @@ object Main {
 
     validateArgs(options)
 
-    val fileTranspiler = new FileTranspiler()
-    fileTranspiler.transpile(options)
+    val source = Files.readString(Paths.get(options("file")))
+    val target = options("language")
+    println(TranspilerPipeline.transpile(source, target))
   }
 
   private def parseArgs(
@@ -23,8 +28,6 @@ object Main {
       case Nil => map.toMap
       case "--file" :: value :: tail =>
         parseArgs(map ++ Map("file" -> value), tail)
-      case "--dir" :: value :: tail =>
-        parseArgs(map ++ Map("dir" -> value), tail)
       case "--language" :: value :: tail =>
         parseArgs(map ++ Map("language" -> value), tail)
       case value :: Nil =>
@@ -37,12 +40,11 @@ object Main {
   }
 
   private def validateArgs(value: Map[String, String]): Unit = {
-    val usage =
-      "Usage: java2scala [--file file] [--projectDir dir] [--language dir] [--target dir]"
+    val usage = "Usage: java2many --file <file> --language <go|rust|dafny>"
 
-    if (!value.contains("file") && !value.contains("dir")) {
+    if (!value.contains("file")) {
       throw new IllegalArgumentException(
-        s"Failed to parse arguments. One of --file or --dir options have to be specified.\n$usage"
+        s"Failed to parse arguments. The --file option is required.\n$usage"
       )
     }
     if (!value.contains("language")) {

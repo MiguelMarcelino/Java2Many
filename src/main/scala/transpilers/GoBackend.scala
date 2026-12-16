@@ -25,37 +25,37 @@ object GoBackend extends TargetBackend {
         val retClause = if (ret.isEmpty) "" else s" $ret"
         val fnName = m.name.capitalize
         sb.append(s"func (${cls.name}) $fnName($params)$retClause {\n")
-        emitStmts(m.body, "\t", sb)
+        emitStmts(m.body, sb)
         sb.append("}\n\n")
       }
     }
     sb.toString()
   }
 
-  private def emitStmts(stmts: List[StmtIR], indent: String, sb: StringBuilder): Unit =
+  private def emitStmts(stmts: List[StmtIR], sb: StringBuilder): Unit =
     for (s <- stmts) s match {
       case VarDeclIR(n, t, init) =>
-        sb.append(s"${indent}var $n ${mapType(t)} = ${emitExpr(init)}\n")
+        sb.append(s"var $n ${mapType(t)} = ${emitExpr(init)}\n")
       case AssignIR(n, v) =>
-        sb.append(s"${indent}$n = ${emitExpr(v)}\n")
+        sb.append(s"$n = ${emitExpr(v)}\n")
       case ReturnIR(None) =>
-        sb.append(s"${indent}return\n")
+        sb.append("return\n")
       case ReturnIR(Some(v)) =>
-        sb.append(s"${indent}return ${emitExpr(v)}\n")
+        sb.append(s"return ${emitExpr(v)}\n")
       case IfIR(c, tB, Nil) =>
-        sb.append(s"${indent}if ${emitExpr(c)} {\n")
-        emitStmts(tB, indent + "\t", sb)
-        sb.append(s"$indent}\n")
+        sb.append(s"if ${emitExpr(c)} {\n")
+        emitStmts(tB, sb)
+        sb.append("}\n")
       case IfIR(c, tB, eB) =>
-        sb.append(s"${indent}if ${emitExpr(c)} {\n")
-        emitStmts(tB, indent + "\t", sb)
-        sb.append(s"$indent} else {\n")
-        emitStmts(eB, indent + "\t", sb)
-        sb.append(s"$indent}\n")
+        sb.append(s"if ${emitExpr(c)} {\n")
+        emitStmts(tB, sb)
+        sb.append("} else {\n")
+        emitStmts(eB, sb)
+        sb.append("}\n")
       case WhileIR(c, body) =>
-        sb.append(s"${indent}for ${emitExpr(c)} {\n")
-        emitStmts(body, indent + "\t", sb)
-        sb.append(s"$indent}\n")
+        sb.append(s"for ${emitExpr(c)} {\n")
+        emitStmts(body, sb)
+        sb.append("}\n")
     }
 
   private def emitExpr(e: ExprIR): String = e match {

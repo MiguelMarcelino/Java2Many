@@ -29,6 +29,22 @@ jobs:
         cache: 'sbt'
     - name: Set up sbt
       uses: sbt/setup-sbt@v1
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: '1.23.x'
+    - name: Set up Rust
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        components: rustfmt
+    - name: Set up .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+    - name: Install Dafny
+      run: |
+        dotnet tool install --global Dafny --version 4.11.0
+        echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
     - name: Compile
       run: sbt test:compile
     - name: Run tests

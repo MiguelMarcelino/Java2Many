@@ -14,9 +14,9 @@ object RustBackend extends TargetBackend {
         val ret = mapType(m.returnType)
         val retClause = if (ret.isEmpty) "" else s" -> $ret"
         sb.append(s"impl ${cls.name} {\n")
-        sb.append(s"    fn ${m.name}($params)$retClause {\n")
-        emitStmts(m.body, "        ", sb)
-        sb.append("    }\n")
+        sb.append(s"fn ${m.name}($params)$retClause {\n")
+        emitStmts(m.body, sb)
+        sb.append("}\n")
         sb.append("}\n\n")
       }
     }
@@ -32,30 +32,30 @@ object RustBackend extends TargetBackend {
     case other => other
   }
 
-  private def emitStmts(stmts: List[StmtIR], indent: String, sb: StringBuilder): Unit =
+  private def emitStmts(stmts: List[StmtIR], sb: StringBuilder): Unit =
     for (s <- stmts) s match {
       case VarDeclIR(n, t, init) =>
-        sb.append(s"${indent}let mut $n: ${mapType(t)} = ${emitExpr(init)};\n")
+        sb.append(s"let mut $n: ${mapType(t)} = ${emitExpr(init)};\n")
       case AssignIR(n, v) =>
-        sb.append(s"${indent}$n = ${emitExpr(v)};\n")
+        sb.append(s"$n = ${emitExpr(v)};\n")
       case ReturnIR(None) =>
-        sb.append(s"${indent}return;\n")
+        sb.append("return;\n")
       case ReturnIR(Some(v)) =>
-        sb.append(s"${indent}return ${emitExpr(v)};\n")
+        sb.append(s"return ${emitExpr(v)};\n")
       case IfIR(c, tB, Nil) =>
-        sb.append(s"${indent}if ${emitExpr(c)} {\n")
-        emitStmts(tB, indent + "    ", sb)
-        sb.append(s"$indent}\n")
+        sb.append(s"if ${emitExpr(c)} {\n")
+        emitStmts(tB, sb)
+        sb.append("}\n")
       case IfIR(c, tB, eB) =>
-        sb.append(s"${indent}if ${emitExpr(c)} {\n")
-        emitStmts(tB, indent + "    ", sb)
-        sb.append(s"${indent}} else {\n")
-        emitStmts(eB, indent + "    ", sb)
-        sb.append(s"$indent}\n")
+        sb.append(s"if ${emitExpr(c)} {\n")
+        emitStmts(tB, sb)
+        sb.append("} else {\n")
+        emitStmts(eB, sb)
+        sb.append("}\n")
       case WhileIR(c, body) =>
-        sb.append(s"${indent}while ${emitExpr(c)} {\n")
-        emitStmts(body, indent + "    ", sb)
-        sb.append(s"$indent}\n")
+        sb.append(s"while ${emitExpr(c)} {\n")
+        emitStmts(body, sb)
+        sb.append("}\n")
     }
 
   private def emitExpr(e: ExprIR): String = e match {

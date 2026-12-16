@@ -13,6 +13,10 @@ object ConstantFoldingPass extends IRPass {
       })
     })
 
+  /*
+   * foldStmts will traverse the statements list and apply foldExpr to each expression
+   * that belongs to a statement. 
+   */
   private def foldStmts(stmts: List[StmtIR]): List[StmtIR] = stmts.map {
     case VarDeclIR(name, t, init)   => VarDeclIR(name, t, foldExpr(init))
     case AssignIR(name, v)          => AssignIR(name, foldExpr(v))
@@ -21,6 +25,10 @@ object ConstantFoldingPass extends IRPass {
     case WhileIR(c, body)           => WhileIR(foldExpr(c), foldStmts(body))
   }
 
+  /* The idea of foldExpr is to simplify an expression when we are in the presence
+    * of compile-time literals. For instance, if we have an expression like 2 + 3, we can
+    * fold it into 5.
+   */
   private def foldExpr(expr: ExprIR): ExprIR = expr match {
     case UnaryIR("-", IntLitIR(v))          => IntLitIR(-v)
     case UnaryIR("!", BoolLitIR(v))         => BoolLitIR(!v)

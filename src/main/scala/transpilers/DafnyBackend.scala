@@ -2,6 +2,11 @@ package java2many.transpilers
 
 import java2many.ir.*
 
+/* The whole point of the Dafny backend is to help prove the correctness of the generated code.
+ * Dafny was chosen simply to allow for a more formal verification of the generated code.
+ * It's not meant to be a production-ready transpiler, but rather a tool to help verify the
+ * code output.
+ */
 object DafnyBackend extends TargetBackend {
   val name = "dafny"
 

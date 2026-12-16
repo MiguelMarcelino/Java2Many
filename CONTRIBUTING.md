@@ -11,7 +11,7 @@ If you encounter any bugs, performance issues, or have feature requests, please 
 - The version of Java to Many Transpiler you are using.
 
 ## Submitting Pull Requests
-We welcome pull requests for bug fixes, improvements, and new features. Just fork the repository and create a Pull request with your changes. Tag one of the repository admins as reviewers, and you should be good to go!
+At the moment, we are not allowing Pull requests. This is a project I created to explore some topics I did not get the chance to explore in my masters (namely the use of a formal verification language, such as Dafny, to prove the correctness of generated code). If you feel like you want to contribute, I would be more than willing to look at your PR, just know that the point here is not to produce a production-ready tool, but to explore transpilers as a concept.
 
 ## Adding New Languages
 If you are adding support for a new target language, please ensure the following:

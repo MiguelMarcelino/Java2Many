@@ -30,4 +30,3 @@ final case class MethodIR(
 )
 final case class ClassIR(name: String, methods: List[MethodIR])
 final case class ProgramIR(classes: List[ClassIR])
-package java2many.ir

@@ -6,10 +6,11 @@ import com.github.javaparser.ast.CompilationUnit
 import com.github.javaparser.ast.body.{ClassOrInterfaceDeclaration, MethodDeclaration}
 import com.github.javaparser.ast.expr.*
 import com.github.javaparser.ast.stmt.*
-import com.github.javaparser.ast.type.Type
+import com.github.javaparser.ast.{`type` as astType}
 import java2many.ir.*
 
 import scala.jdk.CollectionConverters.*
+import scala.jdk.OptionConverters.*
 
 object JavaToIR {
   private val RequiresRegex = """//\s*@requires\s+(.+)""".r
@@ -44,7 +45,7 @@ object JavaToIR {
     val params = m.getParameters.asScala.toList.map { p =>
       ParamIR(p.getNameAsString, normalizeType(p.getType))
     }
-    val stmts = m.getBody.asScala.toList.flatMap(b => lowerBlock(b))
+    val stmts = m.getBody.toScala.toList.flatMap(lowerBlock)
     MethodIR(
       name = m.getNameAsString,
       returnType = normalizeType(m.getType),
@@ -54,7 +55,7 @@ object JavaToIR {
     )
   }
 
-  private def normalizeType(t: Type): String = t.asString() match {
+  private def normalizeType(t: astType.Type): String = t.asString() match {
     case "int" | "Integer"         => "int"
     case "long" | "Long"           => "long"
     case "boolean" | "Boolean"     => "boolean"
@@ -66,28 +67,29 @@ object JavaToIR {
   private def lowerBlock(block: BlockStmt): List[StmtIR] =
     block.getStatements.asScala.toList.flatMap(lowerStmt)
 
+  private def lowerVariableDeclaration(v: VariableDeclarationExpr): List[StmtIR] =
+    v.getVariables.asScala.toList.map { vd =>
+      val initExpr = vd.getInitializer.toScala.map(lowerExpr).getOrElse(IntLitIR(0))
+      VarDeclIR(vd.getNameAsString, normalizeType(vd.getType), initExpr)
+    }
+
   private def lowerStmt(s: Statement): List[StmtIR] = s match {
-    case v: VariableDeclarationExpr =>
-      v.getVariables.asScala.toList.map { vd =>
-        val initExpr = vd.getInitializer.asScala.map(lowerExpr).getOrElse(IntLitIR(0))
-        VarDeclIR(vd.getNameAsString, normalizeType(vd.getType), initExpr)
-      }
     case e: ExpressionStmt =>
       e.getExpression match {
-        case v: VariableDeclarationExpr => lowerStmt(v)
+        case v: VariableDeclarationExpr => lowerVariableDeclaration(v)
         case a: AssignExpr =>
           List(AssignIR(a.getTarget.asNameExpr().getNameAsString, lowerExpr(a.getValue)))
         case _ =>
           throw new UnsupportedOperationException(s"Unsupported expression statement: ${e.getExpression}")
       }
     case r: ReturnStmt =>
-      List(ReturnIR(r.getExpression.asScala.map(lowerExpr)))
+      List(ReturnIR(r.getExpression.toScala.map(lowerExpr)))
     case i: IfStmt =>
       val thenStmts = i.getThenStmt match {
         case b: BlockStmt => lowerBlock(b)
         case other        => lowerStmt(other)
       }
-      val elseStmts = i.getElseStmt.asScala.toList.flatMap {
+      val elseStmts = i.getElseStmt.toScala.toList.flatMap {
         case b: BlockStmt => lowerBlock(b)
         case other        => lowerStmt(other)
       }
